@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIN Forge / card generator</title>
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('bin-forge-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root{
+  --bg:#0d1117;
+  --surface:#161b22;
+  --surface-2:#0f141b;
+  --border:#2b323c;
+  --text:#e6edf3;
+  --muted:#8b949e;
+  --accent:#4f8cff;
+  --accent-hover:#3b78f0;
+  --accent-fg:#ffffff;
+  --danger:#f85149;
+  --danger-bg:rgba(248,81,73,.12);
+  --chip-bg:#1f2630;
+  --code-bg:#212833;
+  --visa:#60a5fa;
+  --mc:#fb923c;
+  --amex:#34d399;
+  --shadow:0 12px 32px rgba(0,0,0,.35);
+}
+:root[data-theme="light"]{
+  --bg:#f4f6f9;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --border:#d8dee6;
+  --text:#17202a;
+  --muted:#5b6776;
+  --accent:#2563eb;
+  --accent-hover:#1d4ed8;
+  --accent-fg:#ffffff;
+  --danger:#dc2626;
+  --danger-bg:rgba(220,38,38,.08);
+  --chip-bg:#eef2f6;
+  --code-bg:#e9edf3;
+  --visa:#1d4ed8;
+  --mc:#c2410c;
+  --amex:#047857;
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background .15s ease,color .15s ease;
+}
+.wrap{
+  max-width:1100px;
+  margin:0 auto;
+  padding:28px 20px 44px;
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+.logo{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),#8b5cf6);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  font-size:14px;
+  letter-spacing:.5px;
+  flex-shrink:0;
+}
+h1{
+  margin:0;
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+h1 span{
+  color:var(--muted);
+  font-weight:400;
+  font-size:16px;
+}
+.theme-btn{
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 12px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text);
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.theme-btn:hover{
+  background:var(--chip-bg);
+  border-color:var(--accent);
+}
+.sub{
+  margin:0 0 14px;
+  color:var(--muted);
+  font-size:14px;
+  max-width:780px;
+}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:.9em;
+  background:var(--code-bg);
+  padding:2px 6px;
+  border-radius:5px;
+  color:var(--text);
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:20px;
+}
+.chip{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.06em;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--chip-bg);
+  border:1px solid var(--border);
+  color:var(--muted);
+}
+.chip.v{color:var(--visa)}
+.chip.m{color:var(--mc)}
+.chip.a{color:var(--amex)}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  align-items:start;
+}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:var(--shadow);
+}
+.lbl{
+  margin:0 0 8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+textarea,input[type="number"],select{
+  width:100%;
+  background:var(--surface-2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 12px;
+  font-size:13px;
+  outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  resize:vertical;
+  line-height:1.5;
+}
+textarea:focus,input[type="number"]:focus,select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(79,140,255,.18);
+}
+.info{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--muted);
+  min-height:18px;
+}
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+}
+.f{
+  flex:1;
+  min-width:110px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.toggles{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-top:14px;
+}
+.tg{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:13px;
+  color:var(--text);
+  cursor:pointer;
+  user-select:none;
+}
+.tg input{
+  accent-color:var(--accent);
+  width:15px;
+  height:15px;
+  cursor:pointer;
+}
+button{
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
+  padding:9px 14px;
+  border-radius:9px;
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,opacity .15s,transform .05s;
+}
+button:active{transform:translateY(1px)}
+button.primary{
+  background:var(--accent);
+  color:var(--accent-fg);
+}
+button.primary:hover{background:var(--accent-hover)}
+button.ghost{
+  background:transparent;
+  color:var(--text);
+  border-color:var(--border);
+}
+button.ghost:hover{background:var(--chip-bg)}
+button.danger{color:var(--danger)}
+button.danger:hover{
+  background:var(--danger-bg);
+  border-color:var(--danger);
+}
+.hint{
+  margin:14px 0 0;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+.stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:10px;
+  font-size:12px;
+  color:var(--muted);
+}
+.stats b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="logo">BF</div>
+  <h1>BIN Forge <span>/ card generator</span></h1>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme">Light</button>
+ </header>
+ <p class="sub">Paste BINs in any shape — <code>536051*5</code>, <code>551149 x 3</code>, bare 6-digit, 8-digit, full 16-digit cards — everything generates. Brand-aware lengths, Luhn-correct, multi-brand.</p>
+ <div class="chips"><span class="chip v">VISA</span><span class="chip m">MASTERCARD</span><span class="chip a">AMEX</span><span class="chip">JCB</span><span class="chip">DISCOVER</span><span class="chip">DINERS</span><span class="chip">UNIONPAY</span></div>
+ <div class="grid">
+  <div class="card">
+   <p class="lbl">BIN input</p>
+   <textarea id="in" rows="9" spellcheck="false" placeholder="536051*5
+551149*3
+549699
+512060
+376656"></textarea>
+   <div class="info" id="info"></div>
+   <div class="row" style="margin-top:12px">
+     <div class="f"><span class="lbl" style="margin:0">Per BIN</span><input type="number" id="qty" value="10" min="1" max="500"></div>
+     <div class="f"><span class="lbl" style="margin:0">Separator</span>
+       <select id="sep"><option value="|">| pipe</option><option value=":">: colon</option><option value=",">, comma</option><option value=" ">space</option><option value="	">tab</option></select>
+     </div>
+     <div class="f"><span class="lbl" style="margin:0">Years ahead</span>
+       <select id="yrs"><option>1</option><option selected="">3</option><option>5</option><option>8</option></select>
+     </div>
+   </div>
+   <div class="toggles">
+     <label class="tg"><input type="checkbox" id="tExp" checked=""> expiry</label>
+     <label class="tg"><input type="checkbox" id="tCvv" checked=""> cvv</label>
+     <label class="tg"><input type="checkbox" id="tName"> name</label>
+     <label class="tg"><input type="checkbox" id="tAddr"> address</label>
+   </div>
+   <div class="row" style="margin-top:14px">
+     <button class="primary" id="gen">Generate</button>
+     <button class="ghost" id="clr">Clear</button>
+     <button class="ghost" id="dl">Download .txt</button>
+     <button class="ghost" id="save">Save page</button>
+   </div>
+   <p class="hint">Ctrl/⌘ + Enter generates. A count after <code>*</code> or <code>x</code> overrides the per-BIN value. BIN metadata comes from a bundled starter table — unknown BINs still generate from the prefix.</p>
+  </div>
+  <div class="card">
+   <p class="lbl">Output</p>
+   <textarea id="out" rows="16" readonly="" spellcheck="false" placeholder="results appear here"></textarea>
+   <div class="stats" id="stats"><span>Generated <b>0</b></span><span>Luhn valid <b>0</b></span><span>BINs <b>0</b></span></div>
+   <div class="row" style="margin-top:12px">
+     <button class="primary" id="copy">Copy all</button>
+     <button class="ghost danger" id="clr2">Clear output</button>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var inEl = $('in'), outEl = $('out'), infoEl = $('info'), statsEl = $('stats');
+  var qtyEl = $('qty'), sepEl = $('sep'), yrsEl = $('yrs');
+  var tExp = $('tExp'), tCvv = $('tCvv'), tName = $('tName'), tAddr = $('tAddr');
+  var themeBtn = $('themeBtn');
+
+  var THEME_KEY = 'bin-forge-theme';
+  function applyTheme(theme){
+    var next = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'dark' ? 'Light' : 'Dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  }
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+  themeBtn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  var STARTER_BINS = {
+    '536051': { brand: 'MASTERCARD', len: 16, cvv: 3 },
+    '551149': { brand: 'MASTERCARD', len: 16, cvv: 3 },
+    '549699': { brand: 'MASTERCARD', len: 16, cvv: 3 },
+    '512060': { brand: 'MASTERCARD', len: 16, cvv: 3 },
+    '376656': { brand: 'AMEX', len: 15, cvv: 4 }
+  };
+
+  var FIRST_NAMES = ['Alex','Jordan','Taylor','Morgan','Casey','Riley','Sam','Jamie','Avery','Quinn','Drew','Cameron'];
+  var LAST_NAMES = ['Miller','Davis','Garcia','Wilson','Anderson','Thomas','Moore','Martin','Lee','Clark','Lewis','Young'];
+  var STREETS = ['Oak St','Maple Ave','Pine Rd','Cedar Ln','Elm St','Main St','Lake Dr','Hill Rd','Park Ave','Sunset Blvd'];
+  var CITIES = ['Austin, TX 73301','Seattle, WA 98101','Denver, CO 80202','Chicago, IL 60601','Boston, MA 02108','Miami, FL 33101'];
+
+  function rand(n){ return Math.floor(Math.random() * n); }
+  function pick(arr){ return arr[rand(arr.length)]; }
+
+  function detectBrand(digits){
+    var p6 = digits.slice(0, 6);
+    if (STARTER_BINS[p6]) return STARTER_BINS[p6];
+    if (/^3[47]/.test(digits)) return { brand: 'AMEX', len: 15, cvv: 4 };
+    if (/^4/.test(digits)) return { brand: 'VISA', len: 16, cvv: 3 };
+    if (/^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)/.test(digits)) return { brand: 'MASTERCARD', len: 16, cvv: 3 };
+    if (/^(352[89]|35[3-8]\d)/.test(digits)) return { brand: 'JCB', len: 16, cvv: 3 };
+    if (/^(6011|65|64[4-9])/.test(digits)) return { brand: 'DISCOVER', len: 16, cvv: 3 };
+    if (/^(30[0-5]|36|38|39)/.test(digits)) return { brand: 'DINERS', len: 14, cvv: 3 };
+    if (/^62/.test(digits)) return { brand: 'UNIONPAY', len: 16, cvv: 3 };
+    return { brand: 'UNKNOWN', len: 16, cvv: 3 };
+  }
+
+  function luhnCheckDigit(numStr){
+    var sum = 0;
+    var dbl = true;
+    for (var i = numStr.length - 1; i >= 0; i--){
+      var d = numStr.charCodeAt(i) - 48;
+      if (dbl){
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      dbl = !dbl;
+    }
+    return (10 - (sum % 10)) % 10;
+  }
+
+  function isLuhnValid(numStr){
+    if (!/^\d+$/.test(numStr) || numStr.length < 12) return false;
+    var sum = 0;
+    var dbl = false;
+    for (var i = numStr.length - 1; i >= 0; i--){
+      var d = numStr.charCodeAt(i) - 48;
+      if (dbl){
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      dbl = !dbl;
+    }
+    return sum % 10 === 0;
+  }
+
+  function parseEntries(text, defaultQty){
+    var lines = text.split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++){
+      var raw = lines[i].trim();
+      if (!raw) continue;
+      var count = defaultQty;
+      var pattern = raw;
+      var m = raw.match(/^([\dxX*\-\s]+?)\s*[*xX×]\s*(\d{1,4})$/);
+      if (m){
+        pattern = m[1];
+        count = Math.max(1, Math.min(500, parseInt(m[2], 10) || defaultQty));
+      }
+      var clean = pattern.replace(/[\s\-]/g, '');
+      var digitsOnly = clean.replace(/[^\d]/g, '');
+      if (!digitsOnly) continue;
+      var meta = detectBrand(digitsOnly);
+      var targetLen = digitsOnly.length >= 13 && !/[xX*]/.test(clean) ? digitsOnly.length : meta.len;
+      out.push({
+        pattern: clean,
+        digits: digitsOnly,
+        count: count,
+        brand: meta.brand,
+        len: targetLen,
+        cvvLen: meta.cvv
+      });
+    }
+    return out;
+  }
+
+  function buildNumber(entry){
+    var pat = entry.pattern;
+    var len = entry.len;
+    if (/^\d+$/.test(pat) && pat.length >= len){
+      return pat.slice(0, len);
+    }
+    var out = '';
+    for (var i = 0; i < len - 1; i++){
+      var ch = pat[i];
+      if (ch && ch >= '0' && ch <= '9'){
+        out += ch;
+      } else {
+        out += String(rand(10));
+      }
+    }
+    return out + String(luhnCheckDigit(out));
+  }
+
+  function genExpiry(yearsAhead){
+    var now = new Date();
+    var m = rand(12) + 1;
+    var y = now.getFullYear() + 1 + rand(Math.max(1, yearsAhead));
+    return (m < 10 ? '0' + m : String(m)) + '/' + String(y);
+  }
+
+  function genCvv(len){
+    var s = '';
+    for (var i = 0; i < len; i++) s += String(rand(10));
+    return s;
+  }
+
+  function updateStats(total, valid, bins){
+    statsEl.innerHTML =
+      '<span>Generated <b>' + total + '</b></span>' +
+      '<span>Luhn valid <b>' + valid + '</b></span>' +
+      '<span>BINs <b>' + bins + '</b></span>';
+  }
+
+  function updateInfo(){
+    var defQty = Math.max(1, Math.min(500, parseInt(qtyEl.value, 10) || 10));
+    var entries = parseEntries(inEl.value, defQty);
+    if (!entries.length){
+      infoEl.textContent = '';
+      return;
+    }
+    var total = 0;
+    var brands = {};
+    for (var i = 0; i < entries.length; i++){
+      total += entries[i].count;
+      brands[entries[i].brand] = true;
+    }
+    infoEl.textContent = entries.length + ' BIN' + (entries.length === 1 ? '' : 's') +
+      ' • ' + total + ' card' + (total === 1 ? '' : 's') +
+      ' • ' + Object.keys(brands).join(', ');
+  }
+
+  function generate(){
+    var defQty = Math.max(1, Math.min(500, parseInt(qtyEl.value, 10) || 10));
+    qtyEl.value = defQty;
+    var entries = parseEntries(inEl.value, defQty);
+    if (!entries.length){
+      outEl.value = '';
+      updateStats(0, 0, 0);
+      return;
+    }
+    var sep = sepEl.value;
+    var yrs = parseInt(yrsEl.value, 10) || 3;
+    var results = [];
+    var validCount = 0;
+    for (var i = 0; i < entries.length; i++){
+      var e = entries[i];
+      for (var j = 0; j < e.count; j++){
+        var num = buildNumber(e);
+        if (isLuhnValid(num)) validCount++;
+        var parts = [num];
+        if (tExp.checked){
+          var exp = genExpiry(yrs).split('/');
+          parts.push(exp[0], exp[1]);
+        }
+        if (tCvv.checked) parts.push(genCvv(e.cvvLen));
+        if (tName.checked) parts.push(pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES));
+        if (tAddr.checked) parts.push((100 + rand(8900)) + ' ' + pick(STREETS) + ', ' + pick(CITIES));
+        results.push(parts.join(sep));
+      }
+    }
+    outEl.value = results.join('\n');
+    updateStats(results.length, validCount, entries.length);
+  }
+
+  function downloadFile(content, filename, mime){
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  inEl.addEventListener('input', updateInfo);
+  qtyEl.addEventListener('input', updateInfo);
+  $('gen').addEventListener('click', generate);
+  $('clr').addEventListener('click', function(){
+    inEl.value = '';
+    updateInfo();
+    inEl.focus();
+  });
+  $('clr2').addEventListener('click', function(){
+    outEl.value = '';
+    updateStats(0, 0, 0);
+  });
+  $('copy').addEventListener('click', function(){
+    var btn = $('copy');
+    if (!outEl.value) return;
+    function done(){
+      var old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(function(){ btn.textContent = old; }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(outEl.value).then(done, function(){
+        outEl.select();
+        document.execCommand('copy');
+        done();
+      });
+    } else {
+      outEl.select();
+      document.execCommand('copy');
+      done();
+    }
+  });
+  $('dl').addEventListener('click', function(){
+    if (!outEl.value) return;
+    downloadFile(outEl.value, 'bin-forge-output.txt', 'text/plain;charset=utf-8');
+  });
+  $('save').addEventListener('click', function(){
+    downloadFile('<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'bin-forge.html', 'text/html;charset=utf-8');
+  });
+  document.addEventListener('keydown', function(ev){
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter'){
+      ev.preventDefault();
+      generate();
+    }
+  });
+})();
+</script>
+</body>
+</html>
